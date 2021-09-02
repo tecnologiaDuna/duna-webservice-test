@@ -2,11 +2,11 @@ const oracledb = require('oracledb');
 const dbConfig = require('../config/database.js');
 
 // // Tell node-oracledb where to find the Oracle Instant Client 'Basic' package on macOS and Windows
-// if (process.platform === 'darwin') {
-//   oracledb.initOracleClient({libDir: process.env.HOME + '/Downloads/instantclient_19_8'});
-// } else if (process.platform === 'win32') {
-//   oracledb.initOracleClient({libDir: 'C:\\oracle\\instantclient_19_8'});   // note the double backslashes
-// } // else you must set the system library search path before starting Node.js
+if (process.platform === 'linux') {
+   oracledb.initOracleClient({libDir: '/opt/oracle/instantclient_21_1'});
+} else if (process.platform === 'win32') {
+   oracledb.initOracleClient({libDir: 'C:\\oracle\\instantclient_19_8'});   // note the double backslashes
+ } // else you must set the system library search path before starting Node.js
 
 async function initialize() {
   await oracledb.createPool(dbConfig.hrPool);

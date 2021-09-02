@@ -11,9 +11,11 @@ tc.kc_dir_int as email,
 tc.kc_tel1 as telefono,
 tc.kc_dir1 as direccion,
 tc.kc_dir2 as direccion2,
+scl.lista_precio,
+scl.forma_pago,
 tc.kc_ciu as ciudad
 
-FROM TKCLIENTES TC, CRM_CLIENTES CC
+FROM TKCLIENTES TC, CRM_CLIENTES CC, SS_CLIENTE_LP SCL
 WHERE 1 = 1`;
 
 async function find(context) {
@@ -25,6 +27,7 @@ async function find(context) {
   
       query += `\nAND tc.kc_tercero LIKE :nit`;
       query += `\nAND cc.id LIKE :nit`;
+      query += `\nAND scl.idclien LIKE :nit`;
     }
 
     if (context.telefono) {

@@ -50,6 +50,7 @@ async function find(context) {
     idclien, 
     codvendedor, 
     usuariocrea, 
+    listaprecios,
     condpago, 
     dscto, 
     direnvio, 
@@ -59,6 +60,7 @@ async function find(context) {
       :idclien, 
       :codvendedor, 
       :usuariocrea,
+      :listaprecios,
       :condpago, 
       :dscto, 
       :direnvio, 
@@ -76,7 +78,7 @@ async function find(context) {
       type: oracledb.NUMBER
     };
     console.log('SQL: '+createSql);
-    console.log('SQL: '+pedido);
+    console.log('SQL: '+pedido.listaprecios);
     const result = await database.simpleExecute(createSql, pedido, { autoCommit: true} );
   
     pedido.idpedido = result.outBinds.idpedido[0];

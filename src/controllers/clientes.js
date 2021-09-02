@@ -31,7 +31,7 @@ function get(req, res, next) {
             if (rows.length === 1) {
               res.status(200).json(rows[0]);
             } else {
-              res.status(404).end();
+              res.status(405).end();
             }
           } 
           else if (req.params.telefono) {

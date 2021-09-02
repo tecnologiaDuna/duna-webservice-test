@@ -5,9 +5,8 @@ function get(req, res, next) {
     try {
       const context = {};
 
-      context.idpedido = parseInt( req.params.idpedido );
+      context.idpedido = req.params.idpedido;
       token = req.headers.token;
-      console.log(context.idpedido);
       if(!token){
         res.status(401).send({
           error: "Es necesario el token de autenticación"
@@ -163,8 +162,8 @@ function del(req, res, next) {
         })
       } else {
 
-        const idpedido = parseInt(req.headers.idpedido, 10);
-        const idref = req.headers.idref;
+        const idpedido = parseInt(req.body.idpedido, 10);
+        const idref = req.body.idref;
         const success = await detallepedidos.delete(idpedido, idref);
 
         if (success) {

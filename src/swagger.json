@@ -1,0 +1,1124 @@
+{
+    "swagger": "2.0",
+    "info": {
+      "description": "Web Service de DUNA SA, para la conexion con aplicativos externos, el uso de esta api esta restringido para personal y/o sistemas autorizados",
+      "version": "1.0.0",
+      "title": "DUNA Web Service",
+      "contact": {
+        "email": "sistemas@duna-sa.com"
+      },
+      "license": {
+        "name": "Apache 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.html"
+      }
+    },
+    "host": "api.duna-sa.com",
+    "tags": [
+      {
+        "name": "Login",
+        "description": "Servicio usado para generar un token de autenticacion"
+        
+      },
+      {
+        "name": "Clientes",
+        "description": "Usado para obtener informacion de los clientes"
+        
+      },
+      {
+        "name": "Pedidos",
+        "description": "Usado para obtener informacion de los pedidos"
+      },
+      {
+        "name": "DetallePedidos",
+        "description": "Usado para administrar informacion de los items de cada pedido"
+      },
+      {
+        "name": "Articulos",
+        "description": "Usado para obtener informacion de los pedidos"
+      }
+    ],
+    "schemes": [
+      "http"
+    ],
+    "paths": {
+      "/login": {
+        "post": {
+          "tags": [
+            "Login"
+          ],
+          "summary": "Generar token",
+          "description": "Es necesario ingresar usuarios y contraseña para generar el token",
+          "consumes": [
+            "application/json"
+          ],
+          "produces": [
+            "application/json"
+          ],
+          "parameters": [
+            {
+              "name": "body",
+              "in": "body",
+              "description": "En el body enviar el usuario y la contraseña",
+              "required": true,
+              "schema": {
+                "$ref": "#/definitions/Login"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Token Generated"
+            },
+            "401": {
+              "description": "Unauthorized"
+            }
+          }
+        }
+      },
+      "/clientesnit/{nit}": {
+        "get": {
+          "tags": [
+            "Clientes"
+          ],
+          "summary": "Encontrar clientes usando el NIT",
+          "description": "Devuelve informacion de un cliente buscando por el NIT",
+          "produces": [
+            "application/json"
+          ],
+          "parameters": [
+            {
+              "name": "nit",
+              "in": "path",
+              "description": "Identificacion del cliente NIT",
+              "required": true
+            },
+            {
+              "name": "token",
+              "in": "header",
+              "description": "Token de seguridad",
+              "required": true
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Operacion exitosa",
+              "schema": {
+                "type": "array"
+              }
+            }
+          }
+        }
+      },
+      "/cupocliente/{nit}": {
+        "get": {
+          "tags": [
+            "Clientes"
+          ],
+          "summary": "Ver el valor del cupo del cliente",
+          "description": "Obtener informacion acerca del cupo total y restante del cliente",
+          "produces": [
+            "application/json"
+          ],
+          "parameters": [
+            {
+              "name": "nit",
+              "in": "path",
+              "description": "Identificacion del cliente",
+              "required": true
+            },
+            {
+              "name": "token",
+              "in": "header",
+              "description": "Token de seguridad",
+              "required": true
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Operacion exitosa",
+              "schema": {
+                "type": "array"
+              }
+            }
+          }
+        }
+      },
+      "/devoluciones/{nit}": {
+        "get": {
+          "tags": [
+            "Clientes"
+          ],
+          "summary": "Obtener informacion acerca de las devoluciones de los clientes",
+          "description": "Obtiene informacion de las devoluciones usando el nit del cliente",
+          "produces": [
+            "application/json"
+          ],
+          "parameters": [
+            {
+              "name": "nit",
+              "in": "path",
+              "description": "Identificacion del cliente",
+              "required": true
+            },
+            {
+              "name": "token",
+              "in": "header",
+              "description": "Token de seguridad",
+              "required": true
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Operacion exitosa",
+              "schema": {
+                "type": "array"
+              }
+            }
+          }
+        }
+      },
+      "/facturascliente/{nit}": {
+        "get": {
+          "tags": [
+            "Clientes"
+          ],
+          "summary": "Obtiene informacion acerca de las facturas de un cliente",
+          "description": "obtiene informacion de las facturas del cliente usando el nit ",
+          "produces": [
+            "application/json"
+          ],
+          "parameters": [
+            {
+              "name": "nit",
+              "in": "path",
+              "description": "Identificacion del cliente",
+              "required": true
+            },
+            {
+              "name": "token",
+              "in": "header",
+              "description": "Token de seguridad",
+              "required": true
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Operacion exitosa",
+              "schema": {
+                "type": "array"
+              }
+            }
+          }
+        }
+      },
+      "/promedio/{nit}": {
+        "get": {
+          "tags": [
+            "Clientes"
+          ],
+          "summary": "Obtiene informacion de promedio de pago en dias",
+          "description": "Regresa un numero equivalente al promedio de pago en dias del cliente.",
+          "produces": [
+            "application/json"
+          ],
+          "parameters": [
+            {
+              "name": "nit",
+              "in": "path",
+              "description": "Identificacion del cliente",
+              "required": true
+            },
+            {
+              "name": "token",
+              "in": "header",
+              "description": "Token de seguridad",
+              "required": true
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Operacion exitosa",
+              "schema": {
+                "type": "array"
+              }
+            }
+          }
+        }
+      },
+      "/facturacionMensual/{nit}": {
+        "get": {
+          "tags": [
+            "Clientes"
+          ],
+          "summary": "Obtiene informacion de facturacion mensual",
+          "description": "Regresa un json con informacion de la facturacion mensual del cliente",
+          "produces": [
+            "application/json"
+          ],
+          "parameters": [
+            {
+              "name": "nit",
+              "in": "path",
+              "description": "Identificacion del cliente",
+              "required": true
+            },
+            {
+              "name": "fechaini",
+              "in": "header",
+              "description": "Fecha inicial",
+              "required": true
+            },
+            {
+              "name": "fechafin",
+              "in": "header",
+              "description": "Fecha final",
+              "required": true
+            },
+            {
+              "name": "token",
+              "in": "header",
+              "description": "Token de seguridad",
+              "required": true
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Operacion exitosa",
+              "schema": {
+                "type": "array"
+              }
+            }
+          }
+        }
+      },
+      "/facturacionAnual/{nit}": {
+        "get": {
+          "tags": [
+            "Clientes"
+          ],
+          "summary": "Obtiene informacion de facturacion anual",
+          "description": "Regresa un json con informacion de la facturacion anual del cliente",
+          "produces": [
+            "application/json"
+          ],
+          "parameters": [
+            {
+              "name": "nit",
+              "in": "path",
+              "description": "Identificacion del cliente",
+              "required": true
+            },
+            {
+              "name": "token",
+              "in": "header",
+              "description": "Token de seguridad",
+              "required": true
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Operacion exitosa",
+              "schema": {
+                "type": "array"
+              }
+            }
+          }
+        }
+      },
+      "/pagosMensual/{nit}": {
+        "get": {
+          "tags": [
+            "Clientes"
+          ],
+          "summary": "Obtiene informacion de pagos mensual",
+          "description": "Regresa un json con informacion de los pagos del cliente",
+          "produces": [
+            "application/json"
+          ],
+          "parameters": [
+            {
+              "name": "nit",
+              "in": "path",
+              "description": "Identificacion del cliente",
+              "required": true
+            },
+            {
+              "name": "token",
+              "in": "header",
+              "description": "Token de seguridad",
+              "required": true
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Operacion exitosa",
+              "schema": {
+                "type": "array"
+              }
+            }
+          }
+        }
+      },
+      "/pagosAnual/{nit}": {
+        "get": {
+          "tags": [
+            "Clientes"
+          ],
+          "summary": "Obtiene informacion de pagos anual",
+          "description": "Regresa un json con informacion de los pagos del cliente",
+          "produces": [
+            "application/json"
+          ],
+          "parameters": [
+            {
+              "name": "nit",
+              "in": "path",
+              "description": "Identificacion del cliente",
+              "required": true
+            },
+            {
+              "name": "token",
+              "in": "header",
+              "description": "Token de seguridad",
+              "required": true
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Operacion exitosa",
+              "schema": {
+                "type": "array"
+              }
+            }
+          }
+        }
+      },
+      "/devolucionMensual/{nit}": {
+        "get": {
+          "tags": [
+            "Clientes"
+          ],
+          "summary": "Obtiene informacion de devolucion",
+          "description": "Regresa un json con informacion de las devoluciones del cliente",
+          "produces": [
+            "application/json"
+          ],
+          "parameters": [
+            {
+              "name": "nit",
+              "in": "path",
+              "description": "Identificacion del cliente",
+              "required": true
+            },
+            {
+              "name": "fechaini",
+              "in": "header",
+              "description": "Fecha inicial",
+              "required": true
+            },
+            {
+              "name": "fechafin",
+              "in": "header",
+              "description": "Fecha final",
+              "required": true
+            },
+            {
+              "name": "token",
+              "in": "header",
+              "description": "Token de seguridad",
+              "required": true
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Operacion exitosa",
+              "schema": {
+                "type": "array"
+              }
+            }
+          }
+        }
+      },
+      "/pedidos/{tipodoc}/{idpedido}": {
+        "get": {
+          "tags": [
+            "Pedidos"
+          ],
+          "summary": "Get info about devolutions",
+          "description": "Retrieve information about devolutions of a client with the NIT",
+          "produces": [
+            "application/json"
+          ],
+          "parameters": [
+            {
+              "name": "tipodoc",
+              "in": "path",
+              "description": "NIT. client identification",
+              "required": true
+            },
+            {
+              "name": "idpedido",
+              "in": "path",
+              "description": "Order number",
+              "required": true
+            },
+            {
+              "name": "token",
+              "in": "header",
+              "description": "Token de seguridad",
+              "required": true
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Operacion exitosa",
+              "schema": {
+                "type": "array"
+              }
+            }
+          }
+        }
+      },
+      "/pedidosnit/{nit}/": {
+        "get": {
+          "tags": [
+            "Pedidos"
+          ],
+          "summary": "Get info about devolutions",
+          "description": "Retrieve information about devolutions of a client with the NIT",
+          "produces": [
+            "application/json"
+          ],
+          "parameters": [
+            {
+              "name": "nit",
+              "in": "path",
+              "description": "NIT. client identification",
+              "required": true
+            },
+            {
+              "name": "token",
+              "in": "header",
+              "description": "Token de seguridad",
+              "required": true
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Operacion exitosa",
+              "schema": {
+                "type": "array"
+              }
+            }
+          }
+        }
+      },
+      "/pedidos":{
+        "post": {
+          "tags": [
+            "Pedidos"
+          ],
+          "summary": "Crear pedido",
+          "description": "",
+          "produces": [
+            "application/json"
+          ],
+          "parameters": [
+            {
+              "in": "body",
+              "name": "body",
+              "description": "List of order object",
+              "required": true,
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/definitions/Pedido"
+                }
+              }
+            },
+            {
+              "in": "header",
+              "name": "token",
+              "description": "Token de seguridad",
+              "required": true
+            }
+          ],
+          "responses": {
+            "default": {
+              "description": "Operacion exitosa"
+            }
+          }
+        },
+        "put": {
+          "tags": [
+            "Pedidos"
+          ],
+          "summary": "Actualizar pedido",
+          "description": "",
+          "produces": [
+            "application/json"
+          ],
+          "parameters": [
+            {
+              "in": "body",
+              "name": "body",
+              "required": true,
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/definitions/UpdatePedido"
+                }
+              }
+            },
+            {
+              "in": "header",
+              "name": "token",
+              "description": "Token de seguridad",
+              "required": true
+            }
+          ],
+          "responses": {
+            "default": {
+              "description": "Operacion exitosa"
+            }
+          }
+        },
+        "delete": {
+          "tags": [
+            "Pedidos"
+          ],
+          "summary": "Eliminar un pedido",
+          "description": "",
+          "produces": [
+            "application/json"
+          ],
+          "parameters": [
+            {
+              "in": "body",
+              "name": "body",
+              "required": true,
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/definitions/DeletePedido"
+                }
+              }
+            },
+            {
+              "in": "header",
+              "name": "token",
+              "description": "Token de seguridad",
+              "required": true
+            }
+          ],
+          "responses": {
+            "default": {
+              "description": "Operacion exitosa"
+            }
+          }
+        }
+      },
+      "/detallepedidos/{idpedido}": {
+        "get": {
+          "tags": [
+            "DetallePedidos"
+          ],
+          "summary": "Obtener detalle del pedido",
+          "description": "Obtiene la informacion de todos los items del pedido",
+          "produces": [
+            "application/json"
+          ],
+          "parameters": [
+            {
+              "name": "idpedido",
+              "in": "path",
+              "description": "Identificador del pedido",
+              "required": true
+            },
+            {
+              "name": "token",
+              "in": "header",
+              "description": "Token de seguridad",
+              "required": true
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Operacion exitosa",
+              "schema": {
+                "type": "array"
+              }
+            }
+          }
+        }
+      }, 
+      "/detallepedidos/": {
+        "post": {
+          "tags": [
+            "DetallePedidos"
+          ],
+          "summary": "agregar un item al detalle del pedido",
+          "description": "",
+          "produces": [
+            "application/json"
+          ],
+          "parameters": [
+            {
+              "in": "body",
+              "name": "body",
+              "description": "Lista de items que conforman el detalle del pedido",
+              "required": true,
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/definitions/DetallePedidoAgregar"
+                }
+              }
+            },
+            {
+              "in": "header",
+              "name": "token",
+              "description": "Token de seguridad",
+              "required": true
+            }
+          ],
+          "responses": {
+            "default": {
+              "description": "Operacion exitosa"
+            }
+          }
+        },
+        "put": {
+          "tags": [
+            "DetallePedidos"
+          ],
+          "summary": "Actualizar un item",
+          "description": "",
+          "produces": [
+            "application/json"
+          ],
+          "parameters": [
+            {
+              "in": "body",
+              "name": "body",
+              "required": true,
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/definitions/DetallePedidoActualizar"
+                }
+              }
+            },
+            {
+              "in": "header",
+              "name": "token",
+              "description": "Token de seguridad",
+              "required": true
+            }
+          ],
+          "responses": {
+            "default": {
+              "description": "Operacion exitosa"
+            }
+          }
+        },
+        "delete": {
+          "tags": [
+            "DetallePedidos"
+          ],
+          "summary": "Eliminar un item del detalle del pedido",
+          "description": "",
+          "produces": [
+            "application/json"
+          ],
+          "parameters": [
+            {
+              "in": "body",
+              "name": "body",
+              "required": true,
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/definitions/DetallePedidoEliminar"
+                }
+              }
+            },
+            {
+              "in": "header",
+              "name": "token",
+              "description": "Token de seguridad",
+              "required": true
+            }
+          ],
+          "responses": {
+            "default": {
+              "description": "Operacion exitosa"
+            }
+          }
+        }
+      },
+      "/articulos/{codigo}": {
+        "get": {
+          "tags": [
+            "Articulos"
+          ],
+          "summary": "Obtener productos",
+          "description": "Obtiene informacion de los productos usando el codigo",
+          "produces": [
+            "application/json"
+          ],
+          "parameters": [
+            {
+              "name": "codigo",
+              "in": "path",
+              "description": "Codigo del producto",
+              "required": true
+            },
+            {
+              "name": "lista_precio",
+              "in": "header",
+              "description": "Lista de precio",
+              "required": true
+            },
+            {
+              "name": "token",
+              "in": "header",
+              "description": "Token de seguridad",
+              "required": true
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Operacion exitosa",
+              "schema": {
+                "type": "array"
+              }
+            }
+          }
+        }
+      },
+      "/articulosDescripcion/{descripcion}": {
+        "get": {
+          "tags": [
+            "Articulos"
+          ],
+          "summary": "Obtener productos",
+          "description": "Obtiene informacion de los productos usando la descripcion",
+          "produces": [
+            "application/json"
+          ],
+          "parameters": [
+            {
+              "name": "descripcion",
+              "in": "path",
+              "description": "Descripcion",
+              "required": true
+            },
+            {
+              "name": "lista_precio",
+              "in": "header",
+              "description": "Lista de precio",
+              "required": true
+            },
+            {
+              "name": "token",
+              "in": "header",
+              "description": "Token de seguridad",
+              "required": true
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Operacion exitosa",
+              "schema": {
+                "type": "array"
+              }
+            }
+          }
+        }
+      }, 
+      "/articulosCategoria/{categoria}": {
+        "get": {
+          "tags": [
+            "Articulos"
+          ],
+          "summary": "Trae productos por categoria",
+          "description": "Obtiene una lista de productos de una misma categoria",
+          "produces": [
+            "application/json"
+          ],
+          "parameters": [
+            {
+              "name": "categoria",
+              "in": "path",
+              "description": "Categoria",
+              "required": true
+            },
+            {
+              "name": "lista_precio",
+              "in": "header",
+              "description": "Price list",
+              "required": true
+            },
+            {
+              "name": "token",
+              "in": "header",
+              "description": "Token de seguridad",
+              "required": true
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Operacion exitosa",
+              "schema": {
+                "type": "array"
+              }
+            }
+          }
+        }
+      },
+      "/articulosLinea/{linea}": {
+        "get": {
+          "tags": [
+            "Articulos"
+          ],
+          "summary": "Obtiene productos por linea",
+          "description": "Obtiene lista de productos pertenecientes a una linea",
+          "produces": [
+            "application/json"
+          ],
+          "parameters": [
+            {
+              "name": "linea",
+              "in": "path",
+              "description": "Linea de producto",
+              "required": true
+            },
+            {
+              "name": "lista_precio",
+              "in": "header",
+              "description": "Lista precio",
+              "required": true
+            },
+            {
+              "name": "token",
+              "in": "header",
+              "description": "Token de seguridad",
+              "required": true
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Operacion exitosa",
+              "schema": {
+                "type": "array"
+              }
+            }
+          }
+        }
+      },
+      "/categorias": {
+        "get": {
+          "tags": [
+            "Articulos"
+          ],
+          "summary": "Obtiene las categorias",
+          "description": "Obtiene lista categorias de productos",
+          "produces": [
+            "application/json"
+          ],
+          "parameters": [
+            {
+              "name": "token",
+              "in": "header",
+              "description": "Token de seguridad",
+              "required": true
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Operacion exitosa",
+              "schema": {
+                "type": "array"
+              }
+            }
+          }
+        }
+      }
+    },
+    "definitions": {
+      "Pedido": {
+        "type": "object",
+        "properties": {
+          "tipodoc": {
+            "type": "string",
+            "example": "PDC",
+            "description": "Prefijo del documento"
+          },
+          "idclien": {
+            "type": "string",
+            "description": "Identificacion del cliente"
+          },
+          "codvendedor": {
+            "type": "string",
+            "description": "Codigo del vendedor"
+          },
+          "usuariocrea": {
+            "type": "string",
+            "description": "Codigo de usuario",
+            "example":"57"
+          },
+          "condpago": {
+            "type": "string",
+            "description": "Condicion de pago "
+          },
+          "listaprecios": {
+            "type": "string",
+            "description": "Lista de precio"
+          },
+          "dscto": {
+            "type": "string",
+            "description": "Descuento",
+            "example":"0"
+
+          },
+          "direnvio": {
+            "type": "string",
+            "description": "Direccion del cliente"
+          },
+          "created_at": {
+            "type": "string",
+            "description": "Fecha de creacion",
+            "example":"20210101"
+
+          },
+          "updated_at": {
+            "type": "string",
+            "description": "Fecha de actualizacion",
+            "example":"20210101"
+
+          }
+        }
+      },
+      "UpdatePedido": {
+        "type": "object",
+        "properties": {
+          "idpedido": {
+            "type": "string",
+            "description": "Id del pedido"
+          },
+          "direnvio": {
+            "type": "string",
+            "description": "Direccion del cliente"
+          },
+          "updated_at": {
+            "type": "string",
+            "description": "Fecha de ultima actualizacion",
+            "example":"20210101"
+          }
+        }
+      },
+      "DeletePedido": {
+        "type": "object",
+        "properties": {
+          "idpedido": {
+            "type": "string",
+            "description": "Id del pedido"
+          }
+        }
+      },
+      "DetallePedido": {
+        "type": "object",
+        "properties": {
+          "idpedido": {
+            "type": "string",
+            "description": "Id del pedido"
+          }
+        }
+      },
+      "DetallePedidoAgregar": {
+        "type": "object",
+        "properties": {
+          "idpedido": {
+            "type": "string",
+            "description": "Id del pedido"
+          },
+          "idref": {
+            "type": "string",
+            "description": "Codigo del producto"
+          },
+          "cant": {
+            "type": "string",
+            "description": "Cantidad"
+          },
+          "dscto": {
+            "type": "string",
+            "description": "Descuento"
+          },
+          "impto": {
+            "type": "string",
+            "description": "Impuesto (IVA)"
+          },
+          "precio": {
+            "type": "string",
+            "description": "Precio del producto"
+          },
+          "cantbk": {
+            "type": "string",
+            "description": "Amount"
+          },
+          "lista": {
+            "type": "string",
+            "description": "Lista de precio"
+          }
+        }
+      },
+      "DetallePedidoActualizar": {
+        "type": "object",
+        "properties": {
+          "idpedido": {
+            "type": "string",
+            "description": "Id del pedido"
+          },
+          "idref": {
+            "type": "string",
+            "description": "Codigo del producto"
+          },
+          "cant": {
+            "type": "string",
+            "description": "Cantidad"
+          }
+        }
+      },
+      "DetallePedidoEliminar": {
+        "type": "object",
+        "properties": {
+          "idpedido": {
+            "type": "string",
+            "description": "Order ID"
+          },
+          "idref": {
+            "type": "string",
+            "description": "Product code"
+          }
+        }
+      },
+      "Login": {
+        "type": "object",
+        "required": [
+          "username",
+          "password"
+        ],
+        "properties": {
+          "username": {
+            "type": "string",
+            "example": "singleclick"
+          },
+          "password": {
+            "type": "string",
+            "example": "pass"
+          }
+        }
+      }
+    }
+  }

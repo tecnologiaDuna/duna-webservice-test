@@ -9,6 +9,7 @@ async function get(req, res, next) {
       context.descripcion = req.params.descripcion;
       context.categoria = req.params.categoria;
       context.linea = req.params.linea;
+      context.lista_precio = req.headers.lista_precio;
       token = req.headers.token;
       if(!token){
         res.status(401).send({
@@ -30,14 +31,16 @@ async function get(req, res, next) {
               if (rows.length === 1) {
                 res.status(200).json(rows[0]);
               } else {
-                res.status(404).end();
+                res.status(204).send({
+                  error: 'No se encontraron productos'
+                });
               }
             }
             else if (req.params.descripcion) {
               if (rows.length >= 1) {
                 res.status(200).json(rows);
               } else if (rows.length === 0) {
-                res.status(404).send({
+                res.status(204).send({
                   error: 'No se encontraron productos'
                 });
               }else {
@@ -50,12 +53,12 @@ async function get(req, res, next) {
               if (rows.length >= 1) {
                 res.status(200).json(rows);
               } else if (rows.length === 0) {
-                res.status(404).send({
+                res.status(204).send({
                   
                   error: 'No se encontraron productos'
                 });
               }else {
-                res.status(404).send({
+                res.status(204).send({
                   error: 'Debe ingresar un codigo o descripcion de producto valido'
                 });
               }

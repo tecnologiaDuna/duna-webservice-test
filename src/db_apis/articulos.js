@@ -1,12 +1,17 @@
-const oracledb = require('oracledb');
 const database = require('../services/database');
 
 const baseQuery = `SELECT cp.idref as codigo,
 cp.descripcion as nombre_producto,
 substr(cp.idref, 1, 2) as cod_categoria, 
 tg.gr_nom as nombre_categoria, 
-csi.stock as cantidad_inventario, 
-cp.precio0 as precio1,
+csi.stock as cantidad_inventario,
+CASE 
+    WHEN :lista_precio = 1 THEN cp.precio0
+    WHEN :lista_precio = 2 THEN cp.precio1
+    WHEN :lista_precio = 3 THEN cp.precio2
+    WHEN :lista_precio = 4 THEN cp.precio3
+    WHEN :lista_precio = 6 THEN cp.precio4
+ELSE cp.precio0 END AS precio,
 cp.impto as iva
 FROM crm_productos cp, tigrupos tg, crm_stockitem csi
 WHERE SUBSTR(cp.idref, 1, 2) = tg.gr_grupo
@@ -22,10 +27,14 @@ async function find(context) {
       binds.codigo = context.codigo;
       query += `\nAND codigo = :codigo`;
     }
+
+
+    if (context.lista_precio) {
+      binds.lista_precio = context.lista_precio;
+    }
     
     if (context.descripcion) {
       binds.descripcion = '%'+context.descripcion+'%';
-      console.log("Variable que llega: "+binds.descripcion);
       query += `\nAND cp.descripcion LIKE UPPER(:descripcion)`;
     }
     if (context.categoria) {

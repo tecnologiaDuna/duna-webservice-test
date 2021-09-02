@@ -18,15 +18,11 @@ const facturacionAnual = require('../controllers/facturacionAnual');
 const devolucionMensual = require('../controllers/devolucionMensual');
 const pagosMensual = require('../controllers/pagosMensual');
 const pagosAnual = require('../controllers/pagosAnual');
+const swaggerUi = require('swagger-ui-express');
+const swaggerDocument = require('../swagger.json');
 
-
-
-//Modelo de ejemplo employees, no esta implementado en tablas
-router.route('/employees/:id?')
-  .get(employees.get)
-  .post(employees.post)
-  .put(employees.put)
-  .delete(employees.delete);
+router.use('/api-docs', swaggerUi.serve);
+router.get('/api-docs', swaggerUi.setup(swaggerDocument));
   
   
   /* Obtiene el token de seguridad
@@ -65,7 +61,7 @@ router.route('/articulosDescripcion/:descripcion?')
 .get(articulos.get);//secure
 router.route('/articulosCategoria/:categoria?')
 .get(articulos.get);//secure
-router.route('/articulosMarca/:linea?')
+router.route('/articulosLinea/:linea?')
 .get(articulos.get);//secure
 
 

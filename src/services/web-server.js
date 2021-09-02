@@ -26,7 +26,7 @@ function initialize() {
     app.use(bodyParser.json({limit:'10mb'}));
 
     // Mount the router at /api so all its routes start with /api
-    app.use('/api', router);
+    app.use('/', router);
 
     httpServer.listen(webServerConfig.port)
       .on('listening', () => {

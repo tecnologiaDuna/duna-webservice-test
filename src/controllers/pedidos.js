@@ -67,6 +67,7 @@ function getPedidoFromRec(req) {
     idclien: req.body.idclien,
     codvendedor: req.body.codvendedor,
     usuariocrea: req.body.usuariocrea,
+    listaprecios: req.body.listaprecios,
     condpago: req.body.condpago,
     dscto: req.body.dscto,
     direnvio: req.body.direnvio,
@@ -78,18 +79,19 @@ function getPedidoFromRec(req) {
 
 function postPedidoFromRec(req) {
   const pedido = {
+    
     tipodoc: req.body.tipodoc,
     idclien: req.body.idclien,
     codvendedor: req.body.codvendedor,
     usuariocrea: req.body.usuariocrea,
     condpago: req.body.condpago,
+    listaprecios: req.body.listaprecios,
     dscto: req.body.dscto,
     direnvio: req.body.direnvio,
     created_at: req.body.created_at,
     updated_at: req.body.updated_at,
     idpedido: req.body.idpedido
   };
-
   return pedido;
 }
 
@@ -192,11 +194,11 @@ function del(req, res, next) {
         })
       } else {
 
-        const idpedido = parseInt(req.headers.idpedido, 10);
+        const idpedido = parseInt(req.body.idpedido, 10);
         const success = await pedidos.delete(idpedido);
 
         if (success) {
-          res.status(204).end();
+          res.status(200).end();
         } else {
           res.status(404).end();
         }
