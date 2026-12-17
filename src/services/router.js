@@ -3,9 +3,14 @@ const router = new express.Router();
 const employees = require('../controllers/employees.js');
 const users = require('../controllers/users');
 const articulos = require('../controllers/articulos');
+const partidas = require('../controllers/partidas');
+const documentosTerceros = require('../controllers/documentosTerceros');
+const guias = require('../controllers/guias');
+const productosListas = require('../controllers/productosListas');
 const pedidos = require('../controllers/pedidos');
 const detallepedidos = require('../controllers/detallePedidos');
 const clientes = require('../controllers/clientes');
+const foto = require('../controllers/foto');
 const facturas = require('../controllers/facturas');
 const ciudades = require('../controllers/ciudades');
 const login = require('../controllers/login');
@@ -18,8 +23,10 @@ const facturacionAnual = require('../controllers/facturacionAnual');
 const devolucionMensual = require('../controllers/devolucionMensual');
 const pagosMensual = require('../controllers/pagosMensual');
 const pagosAnual = require('../controllers/pagosAnual');
+const asesores = require('../controllers/asesores');
 const swaggerUi = require('swagger-ui-express');
 const swaggerDocument = require('../swagger.json');
+const pedidosSeparacion = require('../controllers/pedidosSeparacion.js');
 
 router.use('/api-docs', swaggerUi.serve);
 router.get('/api-docs', swaggerUi.setup(swaggerDocument));
@@ -65,6 +72,12 @@ router.route('/articulosLinea/:linea?')
 .get(articulos.get);//secure
 
 
+router.route('/partidas/:nit/:prefijo/:consecutivo')
+.get(partidas.get);//secure
+
+router.route('/guias/:prefijo/:consecutivo')
+.get(guias.get);//secure
+
 /*Obtiene los pedidos
  * regresa los siguientes campos en formato json
  * @codigo >> codigo del producto
@@ -77,6 +90,9 @@ router.route('/pedidos/:tipodoc?/:idpedido?')
 
 router.route('/pedidosnit/:nit?')
     .get(pedidos.get);//secure
+
+router.route('/pedidos-separacion/:nit?')
+    .get(pedidosSeparacion.get);
     
 router.route('/detallepedidos/:idpedido?')
     .get(detallepedidos.get)
@@ -85,16 +101,22 @@ router.route('/detallepedidos/:idpedido?')
     .delete(detallepedidos.delete);//secure
     
 //Facturas para clientes
-router.route('/facturascliente/:nit?')
-    .get(facturas.get);
+// router.route('/facturascliente/:nit?')
+//     .get(facturas.get);
+router.get('/facturascliente/:nit', facturas.get);
+router.get('/facturascliente/:nit/:sucursal', facturas.get);
 
 //cupos
-router.route('/cupocliente/:nit?')
-    .get(cupoCliente.get);
-    
+// router.route('/cupocliente/:nit?')
+//     .get(cupoCliente.get);
+router.get('/cupocliente/:nit', cupoCliente.get);
+router.get('/cupocliente/:nit/:sucursal', cupoCliente.get);
+
 //Devoluciones
-router.route('/devoluciones/:nit?')
-    .get(devoluciones.get);
+// router.route('/devoluciones/:nit?')
+//     .get(devoluciones.get);
+router.get('/devoluciones/:nit', devoluciones.get);
+router.get('/devoluciones/:nit/:sucursal', devoluciones.get);
 
 //Modelo de clientes, trae todos los clientes activos, o un unico cliente por nit;
 router.route('/clientesnit/:nit?')
@@ -103,6 +125,9 @@ router.route('/clientesnit/:nit?')
 //buscar clientes por el numero de telefono
 router.route('/clientestelefono/:telefono?')
     .get(clientes.get);
+
+router.route('/fotonit/:nit?')
+    .get(foto.get);
 
     
 //Modelo de ciudades, trae todas las ciudades o municipios segun el nombre de la ciudad.
@@ -120,7 +145,12 @@ router.route('/ciudadescod/:ci_cod_ciudad?')
  * @descripcion   >> nombre de la categoria
  *
 */
-
+router.route('/terceros')
+  .post(documentosTerceros.post);
+  
+router.route('/productosListas')
+    .get(productosListas.get);
+    
 router.route('/categorias')
     .get(categorias.get);
   
@@ -129,8 +159,10 @@ router.route('/promedio/:nit?')
     .get(promedio.get);
 
 //facturacion mensual en rango de fecha
-router.route('/facturacionMensual/:nit?')
-    .get(facturacionMensual.get);
+// router.route('/facturacionMensual/:nit?')
+//     .get(facturacionMensual.get);
+router.get('/facturacionMensual/:nit', facturacionMensual.get);
+router.get('/facturacionMensual/:nit/:sucursal', facturacionMensual.get);
 
 //facturacion anual
 router.route('/facturacionAnual/:nit?')
@@ -145,7 +177,13 @@ router.route('/pagosMensual/:nit?')
     .get(pagosMensual.get);
 
 //devoluciones y promedio mensual en rango de fecha
-router.route('/devolucionMensual/:nit?')
-    .get(devolucionMensual.get);
+// router.route('/devolucionMensual/:nit?')
+//     .get(devolucionMensual.get);
+router.get('/devolucionMensual/:nit', devolucionMensual.get);
+router.get('/devolucionMensual/:nit/:sucursal', devolucionMensual.get);
+
+//información asesores por zona
+router.route('/asesorzona/:zona?')
+    .get(asesores.get);
 
 module.exports = router;

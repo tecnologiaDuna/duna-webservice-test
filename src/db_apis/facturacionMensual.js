@@ -1,35 +1,44 @@
 const oracledb = require('oracledb');
 const database = require('../services/database.js');
 
-const baseQuery =
-        `
-        SELECT SUBSTR(TF.FC_FCH,0,6) AS FECHA, 
-        SUM(TF.FC_VALOR) AS VALOR 
-        FROM TKFACTURAS TF 
-        WHERE 1 = 1 
-        `;
+const baseQuery = `
+SELECT 
+  NVL(TRIM(TF.FC_SEQK),'00') AS sucursal,
+  SUBSTR(TF.FC_FCH,1,6) AS fecha,
+  SUM(TF.FC_VALOR) AS valor
+FROM TKFACTURAS TF
+WHERE TRIM(TF.FC_COD) LIKE '%' || TRIM(:nit)
+AND TO_DATE(TF.FC_FCH,'YYYYMMDD') >= TO_DATE(:fechaini,'YYYYMMDD')
+AND TO_DATE(TF.FC_FCH,'YYYYMMDD') <= TO_DATE(:fechafin,'YYYYMMDD')
+`;
+
         
 async function find(context) {
     let query = baseQuery;
-    const binds = {};
-
-    if (context.nit && context.fechaini && context.fechafin) {
-        binds.nit = '%'+context.nit+'%';
-        binds.fechaini = context.fechaini;
-        binds.fechafin = context.fechafin;
-        query += `\nAND TF.FC_COD LIKE :nit`;
-        query += `\nAND TF.FC_FCH > :fechaini`;
-        query += `\nAND TF.FC_FCH < :fechafin`;
+  
+    const binds = {
+      nit: context.nit,
+      fechaini: context.fechaini,
+      fechafin: context.fechafin
+    };
+  
+    if (context.sucursal) {
+      if (context.sucursal === '00') {
+        query += ` AND (TF.FC_SEQK IS NULL OR TRIM(TF.FC_SEQK) = '')`;
+      } else {
+        query += ` AND TRIM(TF.FC_SEQK) = TRIM(:sucursal)`;
+        binds.sucursal = context.sucursal;
+      }
     }
-
-    query += `\nGROUP BY SUBSTR(TF.FC_FCH,0,6)`;
-    query += `\nORDER BY 1 ASC`;
-    console.log('Query: '+query);
-    console.log('Nit: '+binds.nit);
-    console.log('fecha1: '+binds.fechaini);
-    console.log('fecha2: '+binds.fechafin);
+  
+    query += `
+      GROUP BY NVL(TRIM(TF.FC_SEQK),'00'), SUBSTR(TF.FC_FCH,1,6)
+      ORDER BY fecha ASC
+    `;
+  
     const result = await database.simpleExecute(query, binds);
     return result.rows;
-}
-
-module.exports.find = find;
+  }
+  
+  module.exports.find = find;
+  

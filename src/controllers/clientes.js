@@ -28,11 +28,11 @@ function get(req, res, next) {
           const rows = await clientes.find(context);
       
           if (req.params.nit) {
-            if (rows.length === 1) {
-              res.status(200).json(rows[0]);
+            if (rows.length >= 1) {
+              res.status(200).json(rows);
             } else {
-              res.status(405).end();
-            }
+              res.status(404).end();
+            }            
           } 
           else if (req.params.telefono) {
             if (rows.length === 1) {

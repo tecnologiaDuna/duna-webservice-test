@@ -28,11 +28,15 @@ async function get(req, res, next) {
             const rows = await articulos.find(context);
         
             if (req.params.codigo) {
-              if (rows.length === 1) {
-                res.status(200).json(rows[0]);
-              } else {
+              if (rows.length >= 1) {
+                res.status(200).json(rows);
+              } else if (rows.length === 0) {
                 res.status(204).send({
                   error: 'No se encontraron productos'
+                });
+              }else {
+                res.status(404).send({
+                  error: 'Debe ingresar un codigo o descripcion de producto valido'
                 });
               }
             }

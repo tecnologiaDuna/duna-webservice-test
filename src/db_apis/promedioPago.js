@@ -1,42 +1,56 @@
-const oracledb = require('oracledb');
 const database = require('../services/database');
 
-
 const baseQuery = `
-SELECT TO_CHAR(DIFERENCIA_DIAS, '00')
-        AS "DIAS"
-FROM (
-    SELECT FECHA_UNO,
-        FECHA_DOS,
-        TRUNC((FECHA_DOS - FECHA_UNO)) DIFERENCIA_DIAS
+SELECT
+    C.KC_TERCERO   AS CLIENTE,
+    C.KC_SEQK      AS SUCURSAL,
+    C.KC_NOM       AS NOMBRE_CLIENTE,
+    C.KC_RAZON     AS RAZON_SOCIAL,
+    C.KC_CIU       AS CIUDAD,
+    NVL(P.DIAS, 0) AS DIAS
+FROM TKCLIENTES C
+
+LEFT JOIN (
+    SELECT
+        FC_cod AS kc_tercero,
+        FC_seqk AS kc_seqk,
+        ROUND(AVG(dias_calculados)) AS DIAS
     FROM (
-        select to_date(tf.fc_fch_vence, 'YYYYMMDD') AS FECHA_UNO, to_date(trd.rc2_fch, 'YYYYMMDD') AS FECHA_DOS
-        from tkfacturas tf, tkrecibosencabezado tre, tkrecibosdetalles trd where tf.fc_sal = 0
-        and tf.fc_tipo between 'CCC' and 'FEE'
-        and tre.rc_tipo = tf.fc_tipo_rec
-        and tre.rc_recibo = tf.fc_recibo
-        and trd.rc2_tipo = tf.fc_tipo_rec
-        and trd.rc2_recibo = tf.fc_recibo
-        and tf.fc_fch > '20201001'
+        SELECT
+            FC_cod,
+            FC_seqk,
+            NVL(FUX_CALCULAR_DIAS_VENCIDO(FC_FCH, FC_FCH_REC), 0) AS dias_calculados,
+            ROW_NUMBER() OVER (
+                PARTITION BY FC_cod, FC_seqk
+                ORDER BY FC_FCH DESC
+            ) AS rn
+        FROM TKFACTURAS
+        WHERE FC_TIPO = 'FEE'
+        AND FC_FCH IS NOT NULL
+        AND FC_FCH_REC IS NOT NULL
+        AND FC_FCH_REC > 0
+    ) sub
+    WHERE rn <= 3
+    GROUP BY FC_cod, FC_seqk
+) P
+    ON P.kc_tercero = C.KC_TERCERO
+   AND P.kc_seqk    = C.KC_SEQK
+
+WHERE C.KC_ACTIVO = 'A'
+AND (:nit IS NULL OR TRIM(C.KC_TERCERO) LIKE '%' || TRIM(:nit))
+
+ORDER BY C.KC_TERCERO, C.KC_SEQK
 `;
 
-
-
 async function find(context) {
-    let query = baseQuery;
-    const binds = {};
+  let query = baseQuery;
+  const binds = {
+    nit: context.nit || null
+  };
 
-    if (context.nit) {
-        binds.nit = '%'+context.nit+'%';
-        query += `\nAND tf.fc_cod like :nit))`;
-        
-    }else{
-      return;
-    }
-    console.log('Aja: '+binds.nit);
-    console.log('Query '+query);
-    const result = await database.simpleExecute(query, binds);
-    return result.rows;
-  }
+  console.log('NIT enviado:', binds.nit);
+  const result = await database.simpleExecute(query, binds);
+  return result.rows;
+}
 
-  module.exports.find = find;
+module.exports.find = find;

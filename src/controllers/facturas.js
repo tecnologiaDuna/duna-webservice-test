@@ -2,47 +2,47 @@ const facturas = require('../db_apis/facturas');
 var jwt = require('jsonwebtoken');
 
 async function get(req, res, next) {
-    try {
-      const context = {};
-  
-      context.nit = req.params.nit;
-      token = req.headers.token;
-      
+  try {
+    const tokenHeader = req.headers.token;
 
-      if(!token){
-        res.status(401).send({
-          error: "Es necesario el token de autenticación"
-        })
-        return
+    if (!tokenHeader) {
+      return res.status(401).json({ error: "Es necesario el token de autenticación" });
+    }
+
+    const token = tokenHeader.replace('Bearer ', '');
+
+    jwt.verify(token, 'Secret Password', async function (err) {
+      if (err) {
+        return res.status(401).json({ error: "Token inválido" });
       }
 
-      token = token.replace('Bearer ', '');
+      const context = {
+        nit: req.params.nit,
+        sucursal: req.params.sucursal
+      };
 
+      if (!context.nit) {
+        return res.status(400).json({ error: "Debe enviar el NIT" });
+      }
 
-      jwt.verify(token, 'Secret Password', async function(err) {
-        if (err) {
-          res.status(401).send({
-            error: 'Token inválido'
-          })
-        } else {
-            const rows = await facturas.find(context);
-        
-            if (req.params.nit) {
-              if (rows.length === 1) {
-                res.status(200).json(rows[0]);
-              } else {
-                res.status(200).json(rows);
-              }
-            } else {
-              res.status(404).send({
-                error: "Debe ingresar el nit"
-              });
-            }
-          }
-        });
-    } catch (err) {
-      next(err);
-    }
+      const rows = await facturas.find(context);
+
+      if (!rows || rows.length === 0) {
+        return res.status(404).json({ error: "No se encontraron facturas" });
+      }
+
+      // 🔥 Si pidió sucursal → solo esas facturas
+      if (context.sucursal) {
+        return res.status(200).json(rows);
+      }
+
+      // 🔥 Si solo pidió NIT → todas las sucursales
+      return res.status(200).json(rows);
+    });
+
+  } catch (err) {
+    next(err);
   }
-  
-  module.exports.get = get;
+}
+
+module.exports.get = get;

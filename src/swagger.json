@@ -12,7 +12,7 @@
         "url": "http://www.apache.org/licenses/LICENSE-2.0.html"
       }
     },
-    "host": "api.duna-sa.com",
+    "host": "api-test.duna-sa.com",
     "tags": [
       {
         "name": "Login",
@@ -35,6 +35,16 @@
       {
         "name": "Articulos",
         "description": "Usado para obtener informacion de los pedidos"
+      },
+      {
+        "name": "Asesores",
+        "description": "Usado para obtener informacion de los asesores"
+        
+      },
+      {
+        "name": "Partidas",
+        "description": "Manejo de partidas arancelarias"
+        
       }
     ],
     "schemes": [
@@ -81,6 +91,40 @@
             "Clientes"
           ],
           "summary": "Encontrar clientes usando el NIT",
+          "description": "Devuelve informacion de un cliente buscando por el NIT",
+          "produces": [
+            "application/json"
+          ],
+          "parameters": [
+            {
+              "name": "nit",
+              "in": "path",
+              "description": "Identificacion del cliente NIT",
+              "required": true
+            },
+            {
+              "name": "token",
+              "in": "header",
+              "description": "Token de seguridad",
+              "required": true
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Operacion exitosa",
+              "schema": {
+                "type": "array"
+              }
+            }
+          }
+        }
+      },
+      "/fotonit/{nit}": {
+        "get": {
+          "tags": [
+            "Foto"
+          ],
+          "summary": "Encontrar foto asesor asignado a cliente usando el NIT",
           "description": "Devuelve informacion de un cliente buscando por el NIT",
           "produces": [
             "application/json"
@@ -509,6 +553,51 @@
               "schema": {
                 "type": "array"
               }
+            }
+          }
+        }
+      },
+      "/pedidos-separacion/{nit}": {
+        "get": {
+          "tags": [
+            "Pedidos"
+          ],
+          "summary": "Consultar pedidos en separacion por NIT",
+          "description": "Obtiene los pedidos con prefijo PDC y sus detalles asociados ordenados del mas reciente al mas antiguo usando el NIT del cliente (se normaliza automaticamente a 14 digitos con ceros a la izquierda)",
+          "produces": [
+            "application/json"
+          ],
+          "parameters": [
+            {
+              "name": "nit",
+              "in": "path",
+              "description": "Identificacion del cliente (NIT, con o sin ceros iniciales)",
+              "required": true,
+              "type": "string"
+            },
+            {
+              "name": "token",
+              "in": "header",
+              "description": "Token de seguridad",
+              "required": true,
+              "type": "string"
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Operacion exitosa",
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/definitions/PedidoSeparacion"
+                }
+              }
+            },
+            "400": {
+              "description": "Es necesario enviar el NIT del cliente"
+            },
+            "401": {
+              "description": "Token no enviado o invalido"
             }
           }
         }
@@ -944,6 +1033,69 @@
             }
           }
         }
+      },
+      "/productosListas": {
+        "get": {
+          "tags": [
+            "Articulos"
+          ],
+          "summary": "Obtiene los productos para las listas de precios",
+          "description": "Obtiene los productos para las listas de precios",
+          "produces": [
+            "application/json"
+          ],
+          "parameters": [
+            {
+              "name": "token",
+              "in": "header",
+              "description": "Token de seguridad",
+              "required": true
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Operacion exitosa",
+              "schema": {
+                "type": "array"
+              }
+            }
+          }
+        }
+      },
+
+      "/asesorzona/{zona}": {
+        "get": {
+          "tags": [
+            "Asesores"
+          ],
+          "summary": "Obtiene informacion de un asesor",
+          "description": "obtiene informacion de un asesor usando la zona",
+          "produces": [
+            "application/json"
+          ],
+          "parameters": [
+            {
+              "name": "zona",
+              "in": "path",
+              "description": "Zona asesor",
+              "required": true
+            },
+            {
+              "name": "token",
+              "in": "header",
+              "description": "Token de seguridad",
+              "required": true
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Operacion exitosa",
+              "schema": {
+                "type": "array"
+              }
+            }
+          }
+        }
       }
     },
     "definitions": {
@@ -960,43 +1112,40 @@
             "description": "Identificacion del cliente"
           },
           "codvendedor": {
-            "type": "string",
-            "description": "Codigo del vendedor"
+            "type": "integer",
+            "description": "Codigo del vendedor",
+            "example":10
           },
           "usuariocrea": {
-            "type": "string",
+            "type": "integer",
             "description": "Codigo de usuario",
-            "example":"57"
+            "example":57
           },
           "condpago": {
-            "type": "string",
-            "description": "Condicion de pago "
+            "type": "integer",
+            "description": "Condicion de pago ",
+            "example":33
           },
           "listaprecios": {
-            "type": "string",
-            "description": "Lista de precio"
+            "type": "integer",
+            "description": "Lista de precio",
+            "example":2
           },
           "dscto": {
-            "type": "string",
+            "type": "integer",
             "description": "Descuento",
-            "example":"0"
-
+            "example":0
           },
+          
           "direnvio": {
             "type": "string",
             "description": "Direccion del cliente"
           },
+          
           "created_at": {
             "type": "string",
-            "description": "Fecha de creacion",
-            "example":"20210101"
-
-          },
-          "updated_at": {
-            "type": "string",
-            "description": "Fecha de actualizacion",
-            "example":"20210101"
-
+            "description": "Fecha de creacion dia/mes/año",
+            "example":"20220124"
           }
         }
       },
@@ -1013,8 +1162,8 @@
           },
           "updated_at": {
             "type": "string",
-            "description": "Fecha de ultima actualizacion",
-            "example":"20210101"
+            "description": "Fecha de ultima actualizacion dia/mes/año",
+            "example":"01/01/22"
           }
         }
       },
@@ -1070,6 +1219,10 @@
           "lista": {
             "type": "string",
             "description": "Lista de precio"
+          },
+          "obscarte": {
+            "type": "string",
+            "description": "Observaciones"
           }
         }
       },
@@ -1103,6 +1256,52 @@
           }
         }
       },
+      "/partidas/{nit}/{prefijo}/{consecutivo}": {
+        "get": {
+          "tags": [
+            "Partidas"
+          ],
+          "summary": "Get info about partidas",
+          "description": "Manejo de partidas arancelarias",
+          "produces": [
+            "application/json"
+          ],
+          "parameters": [
+            {
+              "name": "nit",
+              "in": "path",
+              "description": "NIT. client identification",
+              "required": true
+            },
+            {
+              "name": "prefijo",
+              "in": "path",
+              "description": "Prefijo factura",
+              "required": true
+            },
+            {
+              "name": "consecutivo",
+              "in": "path",
+              "description": "Consecutivo factura",
+              "required": true
+            },
+            {
+              "name": "token",
+              "in": "header",
+              "description": "Token de seguridad",
+              "required": true
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Operacion exitosa",
+              "schema": {
+                "type": "array"
+              }
+            }
+          }
+        }
+      },
       "Login": {
         "type": "object",
         "required": [
@@ -1117,6 +1316,82 @@
           "password": {
             "type": "string",
             "example": "pass"
+          }
+        }
+      },
+      "PedidoSeparacionDetalle": {
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "example": "AP9400",
+            "description": "Codigo del articulo"
+          },
+          "descripcion": {
+            "type": "string",
+            "example": "BOMB. LED COB H4 P43t 8/9w 750/650 2000 Lm AC/DC 0.6A",
+            "description": "Descripcion del articulo"
+          },
+          "unidades_pedidas": {
+            "type": "integer",
+            "example": 11,
+            "description": "Cantidad de unidades pedidas"
+          },
+          "subtotal": {
+            "type": "number",
+            "example": 163101.40,
+            "description": "Subtotal del item"
+          }
+        }
+      },
+      "PedidoSeparacion": {
+        "type": "object",
+        "properties": {
+          "nit": {
+            "type": "string",
+            "example": "00001022430849",
+            "description": "NIT del cliente formateado a 14 digitos"
+          },
+          "consecutivo": {
+            "type": "string",
+            "example": "105811",
+            "description": "Consecutivo del pedido PDC"
+          },
+          "fecha_creacion": {
+            "type": "string",
+            "example": "2026-12-06 15:10:00",
+            "description": "Fecha de creacion del pedido"
+          },
+          "subtotal": {
+            "type": "number",
+            "example": 201190.00,
+            "description": "Subtotal antes de descuentos"
+          },
+          "subtotal_con_descuento": {
+            "type": "number",
+            "example": 201190.00,
+            "description": "Subtotal aplicando descuentos"
+          },
+          "iva": {
+            "type": "number",
+            "example": 38226.10,
+            "description": "Valor total del IVA"
+          },
+          "total": {
+            "type": "number",
+            "example": 239416.10,
+            "description": "Valor total del pedido"
+          },
+          "estado": {
+            "type": "string",
+            "example": "PENDIENTE",
+            "description": "Estado actual del pedido en separacion"
+          },
+          "detalles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/definitions/PedidoSeparacionDetalle"
+            }
           }
         }
       }

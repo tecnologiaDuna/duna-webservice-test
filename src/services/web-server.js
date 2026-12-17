@@ -11,7 +11,18 @@ let httpServer;
 
 function initialize() {
   return new Promise((resolve, reject) => {
+
+    const express = require('express');
+    
     const app = express();
+
+    const path = require('path');
+
+    app.use('/archivos-temporales', express.static(
+     path.join(__dirname, '../public/archivos-temporales')
+    ));
+
+
     httpServer = http.createServer(app);
 
     // Combines logging info from request and response
@@ -19,11 +30,18 @@ function initialize() {
 
     // Parse incoming JSON requests and revive JSON.
     app.use(express.json({
+      limit: '50mb',
       reviver: reviveJson
     }));
 
-    app.use(bodyParser.urlencoded({extended: false}));
-    app.use(bodyParser.json({limit:'10mb'}));
+    app.use(bodyParser.urlencoded({
+      extended: false,
+      limit: '50mb'
+    }));
+
+    app.use(bodyParser.json({
+      limit:'50mb'
+    }));
 
     // Mount the router at /api so all its routes start with /api
     app.use('/', router);

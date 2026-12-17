@@ -1,49 +1,52 @@
 const facturacionMensual = require('../db_apis/facturacionMensual');
 var jwt = require('jsonwebtoken');
 
-function get(req, res, next) {
-    try {
-      const context = {};
-  
-      context.nit = req.params.nit;
-      context.fechaini = req.headers.fechaini;
-      context.fechafin = req.headers.fechafin;
-      token = req.headers.token;
-      
-      if(!token){
-        res.status(401).send({
-          error: "Es necesario el token de autenticación"
-        })
-        return
+async function get(req, res, next) {
+  try {
+    const tokenHeader = req.headers.token;
+
+    if (!tokenHeader) {
+      return res.status(401).json({ error: "Es necesario el token de autenticación" });
+    }
+
+    const token = tokenHeader.replace('Bearer ', '');
+
+    jwt.verify(token, 'Secret Password', async function (err) {
+      if (err) {
+        return res.status(401).json({ error: "Token inválido" });
       }
 
-      token = token.replace('Bearer ', '');
+      const context = {
+        nit: req.params.nit,
+        sucursal: req.params.sucursal,
+        fechaini: req.headers.fechaini,
+        fechafin: req.headers.fechafin
+      };
 
-
-      jwt.verify(token, 'Secret Password', async function(err) {
-        if (err) {
-          res.status(401).send({
-            error: 'Token inválido'
-          })
-        } else {
-            const rows = await facturacionMensual.find(context);
-        
-            if (req.params.nit && req.headers.fechaini && req.headers.fechafin) {
-              if (rows.length === 1) {
-                res.status(200).json(rows[0]);
-              } else {
-                res.status(200).json(rows);
-              }
-            } else {
-              res.status(404).send({
-                error: "Debe ingresar el nit y el rango de fechas"
-              });
-            }
-          }
+      if (!context.nit || !context.fechaini || !context.fechafin) {
+        return res.status(400).json({
+          error: "Debe enviar NIT, fechaini y fechafin"
         });
-    } catch (err) {
-      next(err);
-    }
+      }
+
+      const rows = await facturacionMensual.find(context);
+
+      if (!rows || rows.length === 0) {
+        return res.status(404).json({ error: "No se encontraron facturas" });
+      }
+
+      // 🔥 Si pidió sucursal → solo una
+      if (context.sucursal) {
+        return res.status(200).json(rows);
+      }
+
+      // 🔥 Si solo pidió NIT → principal + sucursales
+      return res.status(200).json(rows);
+    });
+
+  } catch (err) {
+    next(err);
   }
-  
-  module.exports.get = get;
+}
+
+module.exports.get = get;
